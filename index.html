@@ -912,8 +912,7 @@
     .slip-preview-area {
       background: var(--bg);
       padding: 14px;
-      display: flex;
-      justify-content: center;
+      display: block;
       overflow-y: auto;
       flex: 1;
     }
@@ -923,7 +922,8 @@
       color: #000000;
       border: 1px solid #000000;
       border-radius: 8px;
-      padding: 12px;
+      padding: 20px 12px 12px 12px;
+      margin: 0 auto;
       font-family: "Courier New", Courier, monospace;
       font-size: 14px;
       font-weight: 800;
@@ -939,6 +939,14 @@
     .slip-hr { border-top: 2px dashed #000; margin: 7px 0; }
     .slip-hr-bold { border-top: 3px solid #000; margin: 7px 0; }
     .slip-row { display: flex; justify-content: space-between; gap: 8px; margin: 4px 0; }
+
+    .kitchen-top-dots {
+      font-size: 14px;
+      line-height: 1.4;
+      font-weight: 800;
+      color: #000000;
+      margin-bottom: 4px;
+    }
 
     /* Layout Comanda stile foglio cucina ad alta leggibilità */
     .kitchen-header-row {
@@ -1051,59 +1059,98 @@
        REGOLE DI STAMPA WI-FI / TERMICA (@media print)
        ========================================================================= */
     @media print {
-      @page { size: 80mm auto; margin: 0; }
-      body * { visibility: hidden !important; }
+      @page {
+        size: auto;
+        margin: 26mm 3mm 4mm 3mm;
+      }
+
+      html, body {
+        overflow: visible !important;
+        height: auto !important;
+        background: #ffffff !important;
+      }
+
+      /* Nascondi tutto senza bloccare il layout con visibility:hidden su contenitori annidati */
+      body > header,
+      body > section,
+      body > main,
+      body > #table-modal,
+      body > #history-modal,
+      body > #quick-select-modal,
+      body > #toast {
+        display: none !important;
+      }
+
+      .modal-backdrop,
+      .sheet,
+      .sheet-body,
+      .slip-preview-area {
+        position: static !important;
+        display: block !important;
+        max-height: none !important;
+        height: auto !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+      }
+
+      .sheet-header,
+      .slip-toolbar,
+      .modal-backdrop > .sheet > div:not(.slip-preview-area) {
+        display: none !important;
+      }
+
+      body.printing-kitchen #preconto-modal {
+        display: none !important;
+      }
+
+      body:not(.printing-kitchen) #kitchen-modal {
+        display: none !important;
+      }
 
       body.printing-kitchen #kitchen-slip,
-      body.printing-kitchen #kitchen-slip * {
-        visibility: visible !important;
-        color: #000000 !important;
-      }
-      body.printing-kitchen #kitchen-slip {
-        position: fixed !important;
-        left: 0 !important;
-        top: 0 !important;
+      body:not(.printing-kitchen) #preconto-slip {
+        display: block !important;
+        position: static !important;
         width: 100% !important;
         max-width: 100% !important;
         margin: 0 !important;
-        padding: 3mm 4mm !important;
+        padding: 0 2mm 4mm 2mm !important;
         border: none !important;
+        border-radius: 0 !important;
         background: #ffffff !important;
         color: #000000 !important;
-        font-weight: 800 !important;
+        page-break-inside: avoid;
       }
+
+      body.printing-kitchen #kitchen-slip *,
+      body:not(.printing-kitchen) #preconto-slip * {
+        color: #000000 !important;
+      }
+
+      body.printing-kitchen #kitchen-slip .kitchen-top-dots,
+      body:not(.printing-kitchen) #preconto-slip .kitchen-top-dots {
+        display: block !important;
+        color: #000000 !important;
+      }
+
       body.printing-kitchen #kitchen-slip .kitchen-table-title {
         font-size: 21px !important;
         font-weight: 900 !important;
       }
+
       body.printing-kitchen #kitchen-slip .kitchen-dish-line {
         font-size: 19px !important;
         font-weight: 900 !important;
       }
 
-      body:not(.printing-kitchen) #preconto-slip,
-      body:not(.printing-kitchen) #preconto-slip * {
-        visibility: visible !important;
-        color: #000000 !important;
-      }
-      body:not(.printing-kitchen) #preconto-slip {
-        position: fixed !important;
-        left: 0 !important;
-        top: 0 !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        margin: 0 !important;
-        padding: 3mm 4mm !important;
-        border: none !important;
-        background: #ffffff !important;
-        color: #000000 !important;
-        font-size: 15px !important;
-        font-weight: 900 !important;
-      }
       body:not(.printing-kitchen) #preconto-slip .preconto-item-line {
         font-size: 16px !important;
         font-weight: 900 !important;
       }
+
       body:not(.printing-kitchen) #preconto-slip .preconto-total-line {
         font-size: 20px !important;
         font-weight: 900 !important;
@@ -1490,6 +1537,8 @@
     let currentPrecontoText = '';
     let toastTimer = null;
     let quickActionType = null;
+    let isPrintingNow = false;
+    let printCleanupTimer = null;
 
     function saveState() {
       try {
@@ -2266,16 +2315,16 @@
       });
 
       let html = `
-        <div style="font-size:10px;font-weight:800;letter-spacing:0.4px;margin-bottom:2px;">SALSÈDINE BISTROT · ${esc(t.zone).toUpperCase()}</div>
+        <div class="kitchen-top-dots">.<br/>.<br/>.<br/>.</div>
         <div class="kitchen-header-row">
-          <span class="kitchen-table-title">TAVOLO ${t.id}</span>
+          <span class="kitchen-table-title">${esc(t.name).toUpperCase()}</span>
           <span class="kitchen-time-title">ora ${timeStr}</span>
         </div>
         <div class="kitchen-covers-line">${copertoLabel}</div>
         <div class="slip-hr"></div>
       `;
 
-      let txt = `SALSÈDINE BISTROT · ${t.zone.toUpperCase()}\nTAVOLO ${t.id}        ora ${timeStr}\n                   ${copertoLabel}\n--------------------------------\n`;
+      let txt = `.\n.\n.\n.\nSALSÈDINE BISTROT · ${t.zone.toUpperCase()}\nTAVOLO ${t.id}        ora ${timeStr}\n                   ${copertoLabel}\n--------------------------------\n`;
 
       if (!hasDishes) {
         html += `<div class="kitchen-dish-line" style="text-align:center;padding:10px 0;">NESSUNA NUOVA PORTATA</div>`;
@@ -2324,6 +2373,38 @@
       renderOrderAndTotals(t);
     }
 
+    function cleanupPrintState() {
+      clearTimeout(printCleanupTimer);
+      document.body.classList.remove('printing-kitchen');
+      isPrintingNow = false;
+    }
+
+    window.addEventListener('afterprint', cleanupPrintState);
+
+    function triggerSafePrint(isKitchen) {
+      if (isPrintingNow) {
+        cleanupPrintState();
+      }
+      isPrintingNow = true;
+      if (isKitchen) {
+        document.body.classList.add('printing-kitchen');
+      } else {
+        document.body.classList.remove('printing-kitchen');
+      }
+
+      requestAnimationFrame(() => {
+        try {
+          window.print();
+        } catch (err) {
+          console.error('Errore stampa:', err);
+          showToast('Impossibile aprire la stampa.');
+        } finally {
+          clearTimeout(printCleanupTimer);
+          printCleanupTimer = setTimeout(cleanupPrintState, 1200);
+        }
+      });
+    }
+
     function copyKitchen() {
       copyTextFallback(currentKitchenText, 'Comanda copiata negli appunti!');
       markKitchenPrinted();
@@ -2331,9 +2412,10 @@
 
     function printKitchen() {
       markKitchenPrinted();
-      document.body.classList.add('printing-kitchen');
-      window.print();
-      setTimeout(() => document.body.classList.remove('printing-kitchen'), 500);
+      if (kitchenMode === 'new') {
+        renderKitchenSlip();
+      }
+      triggerSafePrint(true);
     }
 
     // =========================================================================
@@ -2393,6 +2475,7 @@
       const finalTot = getTableTotal(t);
 
       let html = `
+        <div class="kitchen-top-dots">.<br/>.<br/>.<br/>.</div>
         <div class="slip-center">
           <div style="font-weight:900;font-size:17px;">SALSÈDINE BISTROT</div>
           <div style="font-weight:800;font-size:13px;">Via Luigi Razza 82, Vibo Valentia</div>
@@ -2404,7 +2487,7 @@
         <div class="slip-hr"></div>
       `;
 
-      let txt = `SALSÈDINE BISTROT\nVia Luigi Razza 82, Vibo Valentia\nPRECONTO (NON FISCALE)\n${dateStr} ${timeStr}\n------------------------------\n${t.name} - Coperti: ${t.covers || 0}\n------------------------------\n`;
+      let txt = `.\n.\n.\n.\nSALSÈDINE BISTROT\nVia Luigi Razza 82, Vibo Valentia\nPRECONTO (NON FISCALE)\n${dateStr} ${timeStr}\n------------------------------\n${t.name} - Coperti: ${t.covers || 0}\n------------------------------\n`;
 
       if (t.chargeCovers && (t.covers || 0) > 0) {
         html += `<div class="slip-row preconto-item-line"><span>${t.covers}x Coperto</span><span>${formatEuro(coversTot)}</span></div>`;
@@ -2445,8 +2528,7 @@
     }
 
     function printPreconto() {
-      document.body.classList.remove('printing-kitchen');
-      window.print();
+      triggerSafePrint(false);
     }
 
     // =========================================================================
