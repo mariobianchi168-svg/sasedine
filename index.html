@@ -1,0 +1,2520 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Salsèdine Bistrot — Sala, Comande &amp; Preconto</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & TEMA BISTROT AD ALTO CONTRASTO (100% OFFLINE)
+       ========================================================================= */
+    :root {
+      --bg: #f6f2eb;
+      --surface: #ffffff;
+      --surface-alt: #faf7f2;
+      --ink: #1c242b;
+      --muted: #5c6770;
+      --line: #e2d9cc;
+
+      --navy: #143d59;
+      --navy-soft: #e6eff5;
+      --sage: #1f6f54;
+      --sage-soft: #e3f3ec;
+      --amber: #b9770e;
+      --amber-soft: #fef3dc;
+      --coral: #b83b2b;
+      --coral-soft: #fdeae7;
+      --blue: #1d4ed8;
+      --blue-soft: #dbeafe;
+
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 4px 14px rgba(20, 61, 89, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    /* =========================================================================
+       HEADER & PULSANTI RAPIDI IN ALTO (CON SAFE-AREA IPHONE)
+       ========================================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--navy);
+      color: #ffffff;
+      padding: max(12px, env(safe-area-inset-top)) 14px 12px 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      min-width: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.7rem;
+      opacity: 0.85;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn-top {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-top:active {
+      transform: scale(0.97);
+    }
+
+    .btn-top-comanda {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #ffffff;
+    }
+
+    .btn-top-preconto {
+      background: #ffffff;
+      border-color: #ffffff;
+      color: var(--navy);
+    }
+
+    .btn-top-close {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #ffffff;
+    }
+
+    .quick-table-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .quick-table-btn {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface-alt);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .quick-table-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* =========================================================================
+       KPI SERATA
+       ========================================================================= */
+    .kpi-bar {
+      max-width: 960px;
+      margin: 12px auto 0;
+      padding: 0 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .kpi-val {
+      margin-top: 3px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    /* =========================================================================
+       PIANTINA INTERATTIVA DELLA SALA
+       ========================================================================= */
+    .container {
+      max-width: 960px;
+      margin: 12px auto 80px;
+      padding: 0 12px;
+    }
+
+    .floorplan {
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: 20px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .arch-banner {
+      text-align: center;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .arch-kitchen {
+      background: #2c3e50;
+      color: #ffffff;
+    }
+
+    .arch-entrance {
+      background: var(--navy-soft);
+      color: var(--navy);
+      border: 1px dashed var(--navy);
+    }
+
+    .zone-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px;
+    }
+
+    .zone-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--navy);
+      margin: 0 0 8px 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tables-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .tables-grid-1 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .centrale-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .centrale-left {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .centrale-right {
+      display: flex;
+      min-width: 0;
+    }
+
+    .centrale-right .table-card {
+      height: 100%;
+      min-height: 192px;
+    }
+
+    @media (min-width: 640px) {
+      .tables-grid-4-desktop {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .tables-grid-5-desktop {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    .table-card {
+      border-radius: 14px;
+      padding: 12px 10px;
+      border: 2px solid transparent;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 92px;
+      transition: transform 0.12s ease;
+      width: 100%;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .table-card:active {
+      transform: scale(0.97);
+    }
+
+    .table-free {
+      background: var(--sage-soft);
+      border-color: #9ed7c2;
+      color: #124534;
+    }
+
+    .table-busy {
+      background: var(--amber-soft);
+      border-color: #f3c677;
+      color: #6b4204;
+    }
+
+    .table-bill {
+      background: var(--blue-soft);
+      border-color: #93c5fd;
+      color: #1e3a8a;
+    }
+
+    .table-reserved {
+      background: #f3e8ff;
+      border-color: #c084fc;
+      color: #581c87;
+    }
+
+    .res-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .table-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+    }
+
+    .table-num {
+      font-size: 1.05rem;
+      font-weight: 900;
+    }
+
+    .table-badge {
+      font-size: 0.64rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .table-meta {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      width: 100%;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .table-total {
+      font-size: 0.95rem;
+      font-weight: 900;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       MODALI & SCHEDA TAVOLO (OTTIMIZZATA PER USO CON UNA MANO)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 30, 0.6);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 720px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 680px;
+      max-height: 94vh;
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    @media (min-width: 720px) {
+      .sheet {
+        border-radius: 22px;
+      }
+    }
+
+    .sheet-header {
+      padding: 12px 14px;
+      background: var(--navy);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sheet-header h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .sheet-header p {
+      margin: 2px 0 0;
+      font-size: 0.75rem;
+      opacity: 0.85;
+    }
+
+    .btn-close {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .sheet-body {
+      padding: 14px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .section-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--navy);
+      margin: 0 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .covers-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .covers-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      width: 100%;
+    }
+
+    .btn-cover-num {
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.1s ease;
+    }
+
+    .btn-cover-num:active {
+      transform: scale(0.95);
+      background: var(--navy-soft);
+    }
+
+    .btn-cover-reset {
+      height: 40px;
+      border-radius: 10px;
+      border: 2px solid var(--coral);
+      background: var(--coral-soft);
+      color: var(--coral);
+      font-size: 0.78rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.1s ease;
+    }
+
+    .btn-cover-reset:active {
+      transform: scale(0.95);
+      background: var(--coral);
+      color: #ffffff;
+    }
+
+    .cover-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       MENÙ & RICERCA RAPIDA
+       ========================================================================= */
+    .search-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+
+    .qty-batch-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+
+    .qty-batch-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--muted);
+      white-space: nowrap;
+      margin-right: 2px;
+    }
+
+    .btn-qty-batch {
+      min-width: 34px;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--navy);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-qty-batch.active {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #ffffff;
+    }
+
+    .cat-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+
+    .cat-tab {
+      white-space: nowrap;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .cat-tab.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    @media (min-width: 520px) {
+      .menu-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .menu-item-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      text-align: left;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .menu-item-btn:active {
+      background: var(--navy-soft);
+    }
+
+    .menu-item-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .menu-item-price {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       COMANDA ATTIVA, SEGUE & NOTE
+       ========================================================================= */
+    .order-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+    }
+
+    .order-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .order-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .order-name {
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge-new {
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .badge-sent {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--sage);
+    }
+
+    .order-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 3px;
+    }
+
+    .btn-step {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: none;
+      background: var(--navy-soft);
+      color: var(--navy);
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .step-val {
+      min-width: 22px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .segue-divider {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--navy-soft);
+      border: 1px dashed var(--navy);
+      color: var(--navy);
+      border-radius: 10px;
+      padding: 6px 10px;
+      margin: 8px 0;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+    }
+
+    .btn-segue-del {
+      background: rgba(184, 59, 43, 0.12);
+      color: var(--coral);
+      border: none;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .item-note-input {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px dashed var(--line);
+      background: var(--surface-alt);
+      font-size: 0.76rem;
+      color: var(--ink);
+    }
+
+    .notes-input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 0.84rem;
+      resize: vertical;
+      min-height: 54px;
+    }
+
+    /* =========================================================================
+       SCONTO, TOTALI & AZIONI STAMPANTE WI-FI
+       ========================================================================= */
+    .discount-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.8fr 1.2fr;
+      gap: 6px;
+    }
+
+    .input-sm {
+      padding: 8px 9px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 0.8rem;
+      width: 100%;
+    }
+
+    .totals-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.86rem;
+    }
+
+    .tot-row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+    }
+
+    .tot-row strong {
+      color: var(--ink);
+    }
+
+    .tot-final {
+      border-top: 2px solid var(--line);
+      padding-top: 7px;
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--navy);
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-action {
+      padding: 13px 12px;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .btn-kitchen { background: var(--amber); color: #ffffff; }
+    .btn-preconto { background: var(--navy); color: #ffffff; }
+    .btn-close-bill { background: var(--sage); color: #ffffff; grid-column: span 2; }
+    .btn-secondary { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+
+    /* =========================================================================
+       SLIP TERMICO WI-FI (58mm / 80mm / Compatto)
+       ========================================================================= */
+    .slip-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--line);
+      font-size: 0.76rem;
+    }
+
+    .pill-group {
+      display: flex;
+      gap: 4px;
+    }
+
+    .pill-btn {
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .slip-preview-area {
+      background: var(--bg);
+      padding: 14px;
+      display: flex;
+      justify-content: center;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .thermal-slip {
+      background: #ffffff;
+      color: #000000;
+      border: 1px solid #000000;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.4;
+      width: 100%;
+    }
+
+    .w-58 { max-width: 230px; }
+    .w-80 { max-width: 300px; }
+    .w-a4 { max-width: 440px; }
+
+    .slip-center { text-align: center; }
+    .slip-hr { border-top: 2px dashed #000; margin: 7px 0; }
+    .slip-hr-bold { border-top: 3px solid #000; margin: 7px 0; }
+    .slip-row { display: flex; justify-content: space-between; gap: 8px; margin: 4px 0; }
+
+    /* Layout Comanda stile foglio cucina ad alta leggibilità */
+    .kitchen-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .kitchen-table-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      color: #000000;
+    }
+
+    .kitchen-time-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #000000;
+      white-space: nowrap;
+    }
+
+    .kitchen-covers-line {
+      font-size: 14px;
+      font-weight: 800;
+      text-align: right;
+      color: #000000;
+      margin-top: 2px;
+    }
+
+    .kitchen-segue-line {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      margin: 10px 0;
+      color: #000000;
+    }
+
+    .kitchen-dish-line {
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.35;
+      margin: 5px 0;
+      color: #000000;
+    }
+
+    .kitchen-note-line {
+      padding-left: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      font-style: italic;
+      color: #000000;
+      margin-bottom: 4px;
+    }
+
+    .kitchen-footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #000000;
+    }
+
+    /* Voci preconto ingrandite e ben marcate */
+    .preconto-item-line {
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.35;
+      color: #000000;
+      margin: 5px 0;
+    }
+
+    .preconto-total-line {
+      font-size: 19px;
+      font-weight: 900;
+      color: #000000;
+      margin-top: 6px;
+    }
+
+    /* =========================================================================
+       TOAST NOTIFICA
+       ========================================================================= */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1c242b;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      z-index: 90;
+      display: none;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show { display: block; }
+
+    /* =========================================================================
+       REGOLE DI STAMPA WI-FI / TERMICA (@media print)
+       ========================================================================= */
+    @media print {
+      @page { size: 80mm auto; margin: 0; }
+      body * { visibility: hidden !important; }
+
+      body.printing-kitchen #kitchen-slip,
+      body.printing-kitchen #kitchen-slip * {
+        visibility: visible !important;
+        color: #000000 !important;
+      }
+      body.printing-kitchen #kitchen-slip {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 3mm 4mm !important;
+        border: none !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-weight: 800 !important;
+      }
+      body.printing-kitchen #kitchen-slip .kitchen-table-title {
+        font-size: 21px !important;
+        font-weight: 900 !important;
+      }
+      body.printing-kitchen #kitchen-slip .kitchen-dish-line {
+        font-size: 19px !important;
+        font-weight: 900 !important;
+      }
+
+      body:not(.printing-kitchen) #preconto-slip,
+      body:not(.printing-kitchen) #preconto-slip * {
+        visibility: visible !important;
+        color: #000000 !important;
+      }
+      body:not(.printing-kitchen) #preconto-slip {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 3mm 4mm !important;
+        border: none !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 15px !important;
+        font-weight: 900 !important;
+      }
+      body:not(.printing-kitchen) #preconto-slip .preconto-item-line {
+        font-size: 16px !important;
+        font-weight: 900 !important;
+      }
+      body:not(.printing-kitchen) #preconto-slip .preconto-total-line {
+        font-size: 20px !important;
+        font-weight: 900 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER CON PULSANTI RAPIDI -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <h1>Salsèdine Bistrot</h1>
+        <p>Via Luigi Razza 82, Vibo Valentia</p>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn-top btn-top-comanda" onclick="handleTopQuickAction('kitchen')">Stampa Comanda</button>
+        <button type="button" class="btn-top btn-top-preconto" onclick="handleTopQuickAction('preconto')">Stampa Preconto</button>
+        <button type="button" class="btn-top btn-top-close" onclick="handleTopQuickAction('close')">Chiudi Conto e Libera Tavolo</button>
+        <button type="button" class="btn-top" onclick="openHistoryModal()">Storico</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- KPI RAPIDI -->
+  <section class="kpi-bar">
+    <div class="kpi-card">
+      <div class="kpi-label">Tavoli Occupati</div>
+      <div class="kpi-val" id="kpi-occupied">0 / 10</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Coperti Attivi</div>
+      <div class="kpi-val" id="kpi-covers">0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Incasso Serata</div>
+      <div class="kpi-val" id="kpi-revenue">€ 0,00</div>
+    </div>
+  </section>
+
+  <!-- PIANTINA DELLA SALA -->
+  <main class="container">
+    <div class="floorplan">
+      <div class="arch-banner arch-kitchen">Cucina &amp; Pass</div>
+
+      <div class="zone-box">
+        <div class="zone-title">
+          <span>Sala Interna</span>
+          <span>Tavoli 1 – 4</span>
+        </div>
+        <div class="tables-grid-2 tables-grid-4-desktop" id="zone-interna"></div>
+      </div>
+
+      <div class="zone-box">
+        <div class="zone-title">
+          <span>Sala Centrale</span>
+          <span>Tavoli 5 – 9</span>
+        </div>
+        <div class="centrale-layout" id="zone-centrale"></div>
+      </div>
+
+      <div class="zone-box">
+        <div class="zone-title">
+          <span>Sala Bancone</span>
+          <span>Tavolo 10</span>
+        </div>
+        <div class="tables-grid-1" id="zone-bancone"></div>
+      </div>
+
+      <div class="arch-banner arch-entrance">Ingresso Principale — Via Luigi Razza 82</div>
+    </div>
+  </main>
+
+  <!-- MODALE SCHEDA TAVOLO -->
+  <div id="table-modal" class="modal-backdrop">
+    <div class="sheet">
+      <div class="sheet-header" style="padding: 10px 14px;">
+        <div style="display:flex;align-items:baseline;gap:8px;min-width:0;">
+          <h2 id="drawer-title" style="font-size:1rem;margin:0;white-space:nowrap;">Tavolo 1</h2>
+          <p id="drawer-subtitle" style="font-size:0.75rem;margin:0;opacity:0.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Sala Interna</p>
+        </div>
+        <button type="button" class="btn-close" style="width:32px;height:32px;font-size:1rem;" onclick="closeTableModal()" aria-label="Chiudi">✕</button>
+      </div>
+
+      <div class="sheet-body">
+        <!-- Azioni Rapide & Coperti -->
+        <div class="card-box">
+          <div class="section-title">
+            <span>Azioni Rapide &amp; Coperti (Coperto € 2,00)</span>
+            <span id="drawer-covers-display" style="background:var(--navy);color:#fff;padding:3px 10px;border-radius:999px;font-size:0.78rem;font-weight:800;">Coperti: 0</span>
+          </div>
+          <div style="margin-bottom: 10px;">
+            <button type="button" class="btn-action" style="background:var(--amber);color:#ffffff;padding:10px 12px;" onclick="openKitchenModal()">Stampa Comanda</button>
+          </div>
+
+          <div class="covers-row">
+            <div class="covers-grid" id="drawer-covers-grid"></div>
+            <label class="cover-toggle">
+              <input type="checkbox" id="drawer-charge-covers" onchange="toggleChargeCovers()" />
+              <span>Applica Coperto (€ 2,00/pax)</span>
+            </label>
+          </div>
+
+          <div style="border-top:1px dashed var(--line);margin-top:10px;padding-top:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+              <span style="font-size:0.74rem;font-weight:800;color:#581c87;text-transform:uppercase;">Prenotazione / Riservato</span>
+              <div style="display:flex;gap:6px;">
+                <button type="button" id="btn-set-reserved" onclick="toggleReserved()" style="background:#7e22ce;color:#fff;border:none;border-radius:8px;padding:4px 10px;font-size:0.74rem;font-weight:800;cursor:pointer;">Segna Riservato</button>
+                <button type="button" id="btn-clear-reserved" onclick="clearReservation()" style="display:none;background:var(--coral-soft);color:var(--coral);border:1px solid var(--coral);border-radius:8px;padding:4px 8px;font-size:0.74rem;font-weight:800;cursor:pointer;">Annulla</button>
+              </div>
+            </div>
+            <div class="res-box">
+              <input type="text" id="drawer-res-name" class="input-sm" placeholder="Nome prenotazione (es. Rossi)" oninput="updateReservation()" />
+              <input type="time" id="drawer-res-time" class="input-sm" oninput="updateReservation()" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Menù Salsèdine -->
+        <div class="card-box">
+          <div class="section-title"><span>Aggiungi dal Menù Salsèdine</span></div>
+          <div style="margin-bottom: 8px;">
+            <button type="button" class="btn-action" style="background:var(--navy);color:#ffffff;padding:9px 12px;" onclick="addSegue()">+ SEGUE</button>
+          </div>
+          <div class="qty-batch-bar" id="qty-batch-bar"></div>
+          <div class="cat-tabs" id="cat-tabs"></div>
+          <div class="menu-grid" id="menu-grid"></div>
+        </div>
+
+        <!-- Comanda Attiva -->
+        <div class="card-box">
+          <div class="section-title">
+            <span>Comanda Tavolo</span>
+            <span id="kitchen-pending-badge" class="badge-new">0 nuove</span>
+          </div>
+          <div id="order-list"></div>
+          <textarea id="drawer-notes" class="notes-input" placeholder="Note generali tavolo per la cucina (es. allergie, uscire insieme)..." oninput="updateNotes()"></textarea>
+        </div>
+
+        <!-- Sconto & Riepilogo -->
+        <div class="card-box">
+          <div class="section-title">
+            <span>Sconto &amp; Riepilogo</span>
+            <button type="button" onclick="clearDiscount()" style="background:none;border:none;color:var(--coral);font-weight:700;font-size:0.75rem;cursor:pointer;">Azzera sconto</button>
+          </div>
+          <div class="discount-grid" style="margin-bottom: 10px;">
+            <select id="disc-type" class="input-sm" onchange="updateDiscount()">
+              <option value="none">Nessuno</option>
+              <option value="percent">Sconto %</option>
+              <option value="fixed" selected>Sconto €</option>
+            </select>
+            <input type="number" id="disc-val" class="input-sm" min="0" step="0.50" placeholder="0" oninput="updateDiscount()" />
+            <input type="text" id="disc-reason" class="input-sm" placeholder="Motivo" oninput="updateDiscount()" />
+          </div>
+
+          <div class="totals-box">
+            <div class="tot-row"><span>Piatti &amp; Bevande</span><strong id="sum-dishes">€ 0,00</strong></div>
+            <div class="tot-row"><span id="sum-cover-label">Coperto (0 × € 2,00)</span><strong id="sum-covers">€ 0,00</strong></div>
+            <div class="tot-row"><span>Subtotale</span><strong id="sum-subtotal">€ 0,00</strong></div>
+            <div class="tot-row" id="sum-disc-row" style="display:none;color:var(--sage);">
+              <span id="sum-disc-label">Sconto</span><strong id="sum-disc-val">- € 0,00</strong>
+            </div>
+            <div class="tot-final">
+              <span>Totale Finale</span>
+              <span id="sum-total">€ 0,00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pulsanti Operativi -->
+        <div class="actions-grid">
+          <button type="button" class="btn-action btn-kitchen" onclick="openKitchenModal()">Stampa Comanda Cucina</button>
+          <button type="button" class="btn-action btn-preconto" onclick="openPrecontoModal()">Stampa Preconto</button>
+          <button type="button" class="btn-action btn-close-bill" onclick="closeBill()">Chiudi Conto &amp; Libera Tavolo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE COMANDA CUCINA WI-FI -->
+  <div id="kitchen-modal" class="modal-backdrop" style="z-index: 70;">
+    <div class="sheet" style="max-width: 480px;">
+      <div class="sheet-header">
+        <div>
+          <h2>Comanda Cucina Wi-Fi</h2>
+          <p>Foglio operativo per brigata e pass</p>
+        </div>
+        <button type="button" class="btn-close" onclick="closeKitchenModal()">✕</button>
+      </div>
+      <div class="slip-toolbar">
+        <div class="pill-group">
+          <button type="button" id="kmode-new" class="pill-btn" onclick="setKitchenMode('new')">Solo nuove</button>
+          <button type="button" id="kmode-all" class="pill-btn" onclick="setKitchenMode('all')">Tutta la comanda</button>
+        </div>
+        <div class="pill-group">
+          <button type="button" class="pill-btn" data-w="58mm" onclick="setSlipWidth('58mm')">58mm</button>
+          <button type="button" class="pill-btn" data-w="80mm" onclick="setSlipWidth('80mm')">80mm</button>
+          <button type="button" class="pill-btn" data-w="A4" onclick="setSlipWidth('A4')">Compatto</button>
+        </div>
+      </div>
+      <div class="slip-preview-area">
+        <div id="kitchen-slip" class="thermal-slip w-80"></div>
+      </div>
+      <div style="padding: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border-top: 1px solid var(--line);">
+        <button type="button" class="btn-action btn-secondary" onclick="copyKitchen()">Copia Comanda</button>
+        <button type="button" class="btn-action btn-kitchen" onclick="printKitchen()">Stampa Cucina</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE PRECONTO WI-FI -->
+  <div id="preconto-modal" class="modal-backdrop" style="z-index: 70;">
+    <div class="sheet" style="max-width: 480px;">
+      <div class="sheet-header">
+        <div>
+          <h2>Preconto Wi-Fi</h2>
+          <p>Documento non fiscale di riepilogo</p>
+        </div>
+        <button type="button" class="btn-close" onclick="closePrecontoModal()">✕</button>
+      </div>
+      <div class="slip-toolbar">
+        <span style="font-weight:700;color:var(--muted);">Larghezza carta:</span>
+        <div class="pill-group">
+          <button type="button" class="pill-btn" data-w="58mm" onclick="setSlipWidth('58mm')">58mm</button>
+          <button type="button" class="pill-btn" data-w="80mm" onclick="setSlipWidth('80mm')">80mm</button>
+          <button type="button" class="pill-btn" data-w="A4" onclick="setSlipWidth('A4')">Compatto</button>
+        </div>
+      </div>
+      <div style="padding: 8px 12px; background: var(--surface-alt); border-bottom: 1px solid var(--line);">
+        <div class="discount-grid">
+          <select id="pre-disc-type" class="input-sm" onchange="updateDiscountFromPreconto()">
+            <option value="none">Nessuno sconto</option>
+            <option value="percent">Sconto %</option>
+            <option value="fixed" selected>Sconto €</option>
+          </select>
+          <input type="number" id="pre-disc-val" class="input-sm" min="0" step="0.50" placeholder="0" oninput="updateDiscountFromPreconto()" />
+          <input type="text" id="pre-disc-reason" class="input-sm" placeholder="Motivo" oninput="updateDiscountFromPreconto()" />
+        </div>
+      </div>
+      <div class="slip-preview-area">
+        <div id="preconto-slip" class="thermal-slip w-80"></div>
+      </div>
+      <div style="padding: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border-top: 1px solid var(--line);">
+        <button type="button" class="btn-action btn-secondary" onclick="copyPreconto()">Copia Preconto</button>
+        <button type="button" class="btn-action btn-preconto" onclick="printPreconto()">Stampa Preconto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE STORICO SERATA -->
+  <div id="history-modal" class="modal-backdrop">
+    <div class="sheet" style="max-width: 520px;">
+      <div class="sheet-header">
+        <div>
+          <h2>Storico Serata</h2>
+          <p>Conti chiusi salvati sul dispositivo</p>
+        </div>
+        <button type="button" class="btn-close" onclick="closeHistoryModal()">✕</button>
+      </div>
+      <div class="sheet-body" id="history-body"></div>
+      <div style="padding: 12px; border-top: 1px solid var(--line);">
+        <button type="button" class="btn-action btn-secondary" onclick="resetEvening()">Azzera Storico Serata</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE SELETTORE RAPIDO TAVOLO (DA BARRA IN ALTO) -->
+  <div id="quick-select-modal" class="modal-backdrop" style="z-index: 65;">
+    <div class="sheet" style="max-width: 480px;">
+      <div class="sheet-header">
+        <div>
+          <h2 id="quick-select-title">Scegli Tavolo</h2>
+          <p id="quick-select-sub">Seleziona un tavolo occupato</p>
+        </div>
+        <button type="button" class="btn-close" onclick="closeQuickSelectModal()">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div id="quick-select-grid" class="quick-table-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // DATI INIZIALI DI SALSÈDINE BISTROT
+    // =========================================================================
+    const STORAGE_KEY = 'salsedine_bistrot_app_v3';
+    const COVER_PRICE = 2.00;
+
+    const INITIAL_TABLES = [
+      { id: 1, name: 'Tavolo 1', zone: 'Sala Interna' },
+      { id: 2, name: 'Tavolo 2', zone: 'Sala Interna' },
+      { id: 3, name: 'Tavolo 3', zone: 'Sala Interna' },
+      { id: 4, name: 'Tavolo 4', zone: 'Sala Interna' },
+      { id: 5, name: 'Tavolo 5', zone: 'Sala Centrale' },
+      { id: 6, name: 'Tavolo 6', zone: 'Sala Centrale' },
+      { id: 7, name: 'Tavolo 7', zone: 'Sala Centrale' },
+      { id: 8, name: 'Tavolo 8', zone: 'Sala Centrale' },
+      { id: 9, name: 'Tavolo 9', zone: 'Sala Centrale' },
+      { id: 10, name: 'Tavolo 10', zone: 'Sala Bancone' },
+    ];
+
+    const MENU_ITEMS = [
+      // I Singoli
+      { id: 's1', cat: 'I Singoli', name: 'Alici dorate', price: 12.00 },
+      { id: 's2', cat: 'I Singoli', name: 'Polpettine di carne', price: 8.00 },
+      { id: 's3', cat: 'I Singoli', name: 'Polpo secondo noi', price: 17.50 },
+      { id: 's4', cat: 'I Singoli', name: 'Spaghettoni mare e orto', price: 16.00 },
+      { id: 's5', cat: 'I Singoli', name: 'Pacchero Salsèdine', price: 16.00 },
+      { id: 's6', cat: 'I Singoli', name: 'Gnocchetti di patate', price: 12.50 },
+      { id: 's7', cat: 'I Singoli', name: 'Risotto del golfo', price: 17.50 },
+      { id: 's8', cat: 'I Singoli', name: 'Frittura di calamari', price: 16.00 },
+      { id: 's9', cat: 'I Singoli', name: 'Pepata di cozze alla calabrese', price: 10.00 },
+      { id: 's10', cat: 'I Singoli', name: 'Brasato CBT', price: 15.00 },
+      { id: 's11', cat: 'I Singoli', name: 'Cannoli di pesce spada', price: 16.50 },
+      { id: 's12', cat: 'I Singoli', name: 'Gamberoni rossi del Tirreno (pz)', price: 4.00 },
+      { id: 's13', cat: 'I Singoli', name: 'Mosaico di verdure di stagione', price: 9.00 },
+      { id: 's14', cat: 'I Singoli', name: 'Dolce del giorno', price: 4.00 },
+
+      // I Percorsi
+      { id: 'p1', cat: 'I Percorsi', name: 'SALSÈDINE LIGHT', price: 18.00 },
+      { id: 'p2', cat: 'I Percorsi', name: 'SALSÈDINE PRIMO', price: 28.50 },
+      { id: 'p3', cat: 'I Percorsi', name: 'SALSÈDINE COMPLETO', price: 38.50 },
+
+      // Bevande
+      { id: 'b1', cat: 'Bevande', name: 'Acqua Naturale / Frizzante', price: 2.50 },
+      { id: 'b2', cat: 'Bevande', name: 'Calice Vino Bianco Calabrese', price: 6.00 },
+      { id: 'b3', cat: 'Bevande', name: 'Calice Vino Rosso / Rosato', price: 6.00 },
+      { id: 'b4', cat: 'Bevande', name: 'Bottiglia Vino Locale', price: 22.00 },
+      { id: 'b5', cat: 'Bevande', name: 'Birra Artigianale / Bibita', price: 4.50 },
+      { id: 'b6', cat: 'Bevande', name: 'Caffè / Amaro', price: 2.50 },
+    ];
+
+    function createFreshTable(base) {
+      return {
+        id: base.id,
+        name: base.name,
+        zone: base.zone,
+        status: 'Libero',
+        covers: 0,
+        resName: '',
+        resTime: '',
+        chargeCovers: true,
+        items: [],
+        notes: '',
+        discountType: 'fixed',
+        discountValue: 0,
+        discountReason: '',
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          return {
+            tables: INITIAL_TABLES.map(createFreshTable),
+            closedBills: [],
+            slipWidth: '80mm',
+          };
+        }
+        const parsed = JSON.parse(raw);
+        return {
+          tables: INITIAL_TABLES.map((b) => {
+            const found = (parsed.tables || []).find((t) => t.id === b.id);
+            return found ? { ...createFreshTable(b), ...found, zone: b.zone, name: b.name } : createFreshTable(b);
+          }),
+          closedBills: Array.isArray(parsed.closedBills) ? parsed.closedBills : [],
+          slipWidth: ['58mm', '80mm', 'A4'].includes(parsed.slipWidth) ? parsed.slipWidth : '80mm',
+        };
+      } catch (e) {
+        return { tables: INITIAL_TABLES.map(createFreshTable), closedBills: [], slipWidth: '80mm' };
+      }
+    }
+
+    let state = loadState();
+    let activeTableId = null;
+    let activeCategory = 'I Singoli';
+    let batchQty = 1;
+    let kitchenMode = 'new';
+    let currentKitchenText = '';
+    let currentPrecontoText = '';
+    let toastTimer = null;
+    let quickActionType = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Errore salvataggio localStorage:', e);
+      }
+    }
+
+    function formatEuro(val) {
+      return '€ ' + (Number(val) || 0).toFixed(2).replace('.', ',');
+    }
+
+    function esc(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function copyTextFallback(text, okMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(okMsg);
+      } catch (e) {
+        showToast('Impossibile copiare automaticamente.');
+      }
+    }
+
+    // =========================================================================
+    // CALCOLI TAVOLO
+    // =========================================================================
+    function getActiveTable() {
+      return state.tables.find((t) => t.id === activeTableId) || null;
+    }
+
+    function getDishesTotal(t) {
+      return (t.items || []).reduce((s, i) => {
+        if (i.type === 'segue') return s;
+        return s + (Number(i.price) || 0) * (Number(i.qty) || 0);
+      }, 0);
+    }
+
+    function getCoverTotal(t) {
+      return t.chargeCovers ? Math.max(0, Number(t.covers) || 0) * COVER_PRICE : 0;
+    }
+
+    function getSubtotal(t) {
+      return getDishesTotal(t) + getCoverTotal(t);
+    }
+
+    function getDiscountAmount(t) {
+      const sub = getSubtotal(t);
+      const v = Math.max(0, Number(t.discountValue) || 0);
+      if (sub <= 0 || t.discountType === 'none' || v <= 0) return 0;
+      if (t.discountType === 'percent') return (sub * Math.min(100, v)) / 100;
+      if (t.discountType === 'fixed') return Math.min(sub, v);
+      return 0;
+    }
+
+    function getTableTotal(t) {
+      return Math.max(0, getSubtotal(t) - getDiscountAmount(t));
+    }
+
+    function getPendingKitchenCount(t) {
+      return (t.items || []).reduce((s, i) => {
+        if (i.type === 'segue') return s;
+        return s + Math.max(0, (i.qty || 0) - (i.printedQty || 0));
+      }, 0);
+    }
+
+    // =========================================================================
+    // RENDER PIANTINA E KPI
+    // =========================================================================
+    function renderFloorplan() {
+      const zones = {
+        'Sala Interna': document.getElementById('zone-interna'),
+        'Sala Centrale': document.getElementById('zone-centrale'),
+        'Sala Bancone': document.getElementById('zone-bancone'),
+      };
+
+      Object.values(zones).forEach((el) => {
+        if (el) el.innerHTML = '';
+      });
+
+      let centraleLeft = null;
+      let centraleRight = null;
+      if (zones['Sala Centrale']) {
+        centraleLeft = document.createElement('div');
+        centraleLeft.className = 'centrale-left';
+        centraleRight = document.createElement('div');
+        centraleRight.className = 'centrale-right';
+        zones['Sala Centrale'].appendChild(centraleRight);
+        zones['Sala Centrale'].appendChild(centraleLeft);
+      }
+
+      let occupiedCount = 0;
+      let totalCovers = 0;
+
+      state.tables.forEach((t) => {
+        if (t.status !== 'Libero') {
+          occupiedCount += 1;
+          totalCovers += Number(t.covers) || 0;
+        }
+        const cls =
+          t.status === 'Libero'
+            ? 'table-free'
+            : t.status === 'Occupato'
+            ? 'table-busy'
+            : t.status === 'Riservato'
+            ? 'table-reserved'
+            : 'table-bill';
+
+        const resSub = t.status === 'Riservato'
+          ? `${esc(t.resName || 'Prenotato')}${t.resTime ? ' · ' + esc(t.resTime) : ''}`
+          : `${t.covers || 0} pax`;
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `table-card ${cls}`;
+        card.onclick = () => openTableModal(t.id);
+        card.innerHTML = `
+          <div class="table-top">
+            <span class="table-num">T${t.id}</span>
+            <span class="table-badge">${esc(t.status === 'Conto Richiesto' ? 'Conto' : t.status)}</span>
+          </div>
+          <div class="table-meta" style="gap:4px;">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${resSub}</span>
+            <span class="table-total">${formatEuro(getTableTotal(t))}</span>
+          </div>
+        `;
+        if (t.zone === 'Sala Centrale') {
+          if (t.id === 9 && centraleRight) {
+            centraleRight.appendChild(card);
+          } else if (centraleLeft) {
+            centraleLeft.appendChild(card);
+          }
+        } else if (zones[t.zone]) {
+          zones[t.zone].appendChild(card);
+        }
+      });
+
+      const revenue = state.closedBills.reduce((s, b) => s + (Number(b.total) || 0), 0);
+      document.getElementById('kpi-occupied').textContent = `${occupiedCount} / ${state.tables.length}`;
+      document.getElementById('kpi-covers').textContent = String(totalCovers);
+      document.getElementById('kpi-revenue').textContent = formatEuro(revenue);
+    }
+
+    // =========================================================================
+    // AZIONI RAPIDE DALLA BARRA IN ALTO
+    // =========================================================================
+    function handleTopQuickAction(type) {
+      if (activeTableId) {
+        if (type === 'kitchen') openKitchenModal();
+        else if (type === 'preconto') openPrecontoModal();
+        else if (type === 'close') closeBill();
+        return;
+      }
+
+      const busyTables = state.tables.filter((t) => t.status !== 'Libero' || (t.items && t.items.length > 0));
+      if (busyTables.length === 0) {
+        showToast('Nessun tavolo occupato al momento.');
+        return;
+      }
+
+      if (busyTables.length === 1) {
+        activeTableId = busyTables[0].id;
+        if (type === 'kitchen') openKitchenModal();
+        else if (type === 'preconto') openPrecontoModal();
+        else if (type === 'close') closeBill();
+        return;
+      }
+
+      quickActionType = type;
+      const titleMap = {
+        kitchen: 'Stampa Comanda',
+        preconto: 'Stampa Preconto',
+        close: 'Chiudi Conto e Libera Tavolo',
+      };
+      document.getElementById('quick-select-title').textContent = titleMap[type] || 'Scegli Tavolo';
+      document.getElementById('quick-select-sub').textContent = 'Seleziona un tavolo occupato';
+
+      const grid = document.getElementById('quick-select-grid');
+      grid.innerHTML = busyTables
+        .map(
+          (t) => `
+          <button type="button" class="quick-table-btn" onclick="runQuickActionOnTable(${t.id})">
+            <strong style="font-size:0.95rem;color:var(--navy);">${esc(t.name)}</strong>
+            <span style="font-size:0.75rem;color:var(--muted);">${t.covers || 0} pax · ${formatEuro(getTableTotal(t))}</span>
+          </button>
+        `
+        )
+        .join('');
+
+      document.getElementById('quick-select-modal').classList.add('open');
+    }
+
+    function closeQuickSelectModal() {
+      document.getElementById('quick-select-modal').classList.remove('open');
+    }
+
+    function runQuickActionOnTable(id) {
+      closeQuickSelectModal();
+      activeTableId = id;
+      if (quickActionType === 'kitchen') openKitchenModal();
+      else if (quickActionType === 'preconto') openPrecontoModal();
+      else if (quickActionType === 'close') closeBill();
+    }
+
+    // =========================================================================
+    // MODALE TAVOLO
+    // =========================================================================
+    function openTableModal(id) {
+      activeTableId = id;
+      renderTableModal();
+      document.getElementById('table-modal').classList.add('open');
+    }
+
+    function closeTableModal() {
+      document.getElementById('table-modal').classList.remove('open');
+      activeTableId = null;
+    }
+
+    function renderTableModal() {
+      const t = getActiveTable();
+      if (!t) return;
+
+      document.getElementById('drawer-title').textContent = t.name;
+      document.getElementById('drawer-subtitle').textContent = t.zone;
+
+      renderCoversSelector(t.covers || 0);
+      document.getElementById('drawer-charge-covers').checked = Boolean(t.chargeCovers);
+      document.getElementById('drawer-res-name').value = t.resName || '';
+      document.getElementById('drawer-res-time').value = t.resTime || '';
+      syncReservedButtons(t);
+      document.getElementById('drawer-notes').value = t.notes || '';
+      document.getElementById('disc-type').value = t.discountType || 'fixed';
+      document.getElementById('disc-val').value = t.discountValue ? String(t.discountValue) : '';
+      document.getElementById('disc-reason').value = t.discountReason || '';
+
+      renderMenu();
+      renderOrderAndTotals(t);
+    }
+
+    function renderCoversSelector(currentCovers) {
+      const display = document.getElementById('drawer-covers-display');
+      if (display) display.textContent = `Coperti: ${Number(currentCovers) || 0}`;
+
+      const grid = document.getElementById('drawer-covers-grid');
+      if (!grid) return;
+      grid.innerHTML =
+        `<button type="button" class="btn-cover-reset" onclick="setCovers(0)">Azzera</button>` +
+        [1, 2, 3, 4, 5, 6, 7, 8, 9]
+          .map(
+            (n) =>
+              `<button type="button" class="btn-cover-num" onclick="appendCoverDigit(${n})">${n}</button>`
+          )
+          .join('');
+    }
+
+    function appendCoverDigit(digit) {
+      const t = getActiveTable();
+      if (!t) return;
+      const current = Number(t.covers) || 0;
+      const next = current === 0 ? digit : Number(String(current) + String(digit));
+      setCovers(Math.min(99, next));
+    }
+
+    function setCovers(val) {
+      const t = getActiveTable();
+      if (!t) return;
+      t.covers = Math.max(0, Math.min(99, Number(val) || 0));
+      if (t.covers > 0 && (t.status === 'Libero' || t.status === 'Riservato')) {
+        t.status = 'Occupato';
+      } else if (t.covers === 0 && (!t.items || t.items.length === 0)) {
+        t.status = 'Libero';
+      }
+      saveState();
+      renderFloorplan();
+      renderCoversSelector(t.covers);
+      renderOrderAndTotals(t);
+    }
+
+    function syncReservedButtons(t) {
+      const btnRes = document.getElementById('btn-set-reserved');
+      const btnClr = document.getElementById('btn-clear-reserved');
+      if (!btnRes || !btnClr) return;
+      const isRes = t.status === 'Riservato';
+      btnRes.textContent = isRes ? 'Arrivati (Occupato)' : 'Segna Riservato';
+      btnRes.style.background = isRes ? 'var(--amber)' : '#7e22ce';
+      btnClr.style.display = (isRes || t.resName || t.resTime) ? 'inline-block' : 'none';
+    }
+
+    function updateReservation() {
+      const t = getActiveTable();
+      if (!t) return;
+      t.resName = document.getElementById('drawer-res-name').value;
+      t.resTime = document.getElementById('drawer-res-time').value;
+      if ((t.resName.trim() || t.resTime) && t.status === 'Libero') {
+        t.status = 'Riservato';
+      }
+      syncReservedButtons(t);
+      saveState();
+      renderFloorplan();
+    }
+
+    function toggleReserved() {
+      const t = getActiveTable();
+      if (!t) return;
+      if (t.status === 'Riservato') {
+        t.status = 'Occupato';
+        if (!t.covers) t.covers = 2;
+        renderCoversSelector(t.covers);
+        renderOrderAndTotals(t);
+        showToast(`${t.name} ora Occupato!`);
+      } else {
+        t.status = 'Riservato';
+        if (!t.resName) t.resName = document.getElementById('drawer-res-name').value.trim();
+        if (!t.resTime) t.resTime = document.getElementById('drawer-res-time').value;
+        showToast(`${t.name} segnato come Riservato`);
+      }
+      syncReservedButtons(t);
+      saveState();
+      renderFloorplan();
+    }
+
+    function clearReservation() {
+      const t = getActiveTable();
+      if (!t) return;
+      t.resName = '';
+      t.resTime = '';
+      document.getElementById('drawer-res-name').value = '';
+      document.getElementById('drawer-res-time').value = '';
+      if (t.status === 'Riservato') {
+        t.status = (t.covers > 0 || (t.items && t.items.length > 0)) ? 'Occupato' : 'Libero';
+      }
+      syncReservedButtons(t);
+      saveState();
+      renderFloorplan();
+      showToast('Prenotazione rimossa');
+    }
+
+    function toggleChargeCovers() {
+      const t = getActiveTable();
+      if (!t) return;
+      t.chargeCovers = document.getElementById('drawer-charge-covers').checked;
+      saveState();
+      renderFloorplan();
+      renderOrderAndTotals(t);
+    }
+
+    // =========================================================================
+    // MENÙ & COMANDA
+    // =========================================================================
+    function setBatchQty(q) {
+      batchQty = Math.max(1, Math.min(99, Number(q) || 1));
+      renderBatchQtyBar();
+      const customQtyEl = document.getElementById('custom-dish-qty');
+      if (customQtyEl) customQtyEl.value = String(batchQty);
+    }
+
+    function promptCustomBatchQty() {
+      const val = prompt('Quanti pezzi vuoi aggiungere?', String(batchQty > 1 ? batchQty : 6));
+      if (val === null) return;
+      const num = parseInt(val, 10);
+      if (!isNaN(num) && num > 0) {
+        setBatchQty(num);
+      } else {
+        showToast('Inserisci un numero valido maggiore di zero.');
+      }
+    }
+
+    function renderBatchQtyBar() {
+      const bar = document.getElementById('qty-batch-bar');
+      if (!bar) return;
+      const presets = [1, 2, 4, 6, 8, 10];
+      const isCustom = !presets.includes(batchQty);
+      bar.innerHTML =
+        `<span class="qty-batch-label">Q.tà:</span>` +
+        presets
+          .map(
+            (n) =>
+              `<button type="button" class="btn-qty-batch ${batchQty === n ? 'active' : ''}" onclick="setBatchQty(${n})">${n}×</button>`
+          )
+          .join('') +
+        `<button type="button" class="btn-qty-batch ${isCustom ? 'active' : ''}" onclick="promptCustomBatchQty()">${isCustom ? batchQty + '×' : 'Altro'}</button>`;
+    }
+
+    function renderMenu() {
+      renderBatchQtyBar();
+      const cats = ['I Singoli', 'I Percorsi', 'Bevande', 'Digita'];
+      const tabsEl = document.getElementById('cat-tabs');
+      tabsEl.innerHTML = cats
+        .map(
+          (c) =>
+            `<button type="button" class="cat-tab ${activeCategory === c ? 'active' : ''}" onclick="setCategory('${c}')">${c}</button>`
+        )
+        .join('');
+
+      const grid = document.getElementById('menu-grid');
+
+      if (activeCategory === 'Digita') {
+        grid.style.gridTemplateColumns = '1fr';
+        grid.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:8px;padding:4px 0;">
+            <div style="display:grid;grid-template-columns:80px 1fr;gap:8px;">
+              <input type="number" id="custom-dish-qty" class="input-sm" min="1" max="99" value="${batchQty}" placeholder="Q.tà" />
+              <input type="text" id="custom-dish-name" class="input-sm" placeholder="Nome piatto fuori menù (es. Antipasto misto)" />
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:8px;">
+              <input type="number" id="custom-dish-price" class="input-sm" min="0" step="0.50" placeholder="Prezzo € (es. 12)" />
+              <input type="text" id="custom-dish-note" class="input-sm" placeholder="Nota (es. meno formaggio)" />
+            </div>
+            <button type="button" class="btn-action" style="background:var(--sage);color:#fff;padding:10px;" onclick="addCustomMenuItem()">+ Aggiungi in Comanda</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.style.gridTemplateColumns = '';
+      const filtered = MENU_ITEMS.filter((item) => item.cat === activeCategory);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div style="padding:10px;color:var(--muted);font-size:0.84rem;">Nessun piatto trovato.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map(
+          (item) => `
+          <button type="button" class="menu-item-btn" onclick="addMenuItem('${item.id}')">
+            <span class="menu-item-name">${esc(item.name)}</span>
+            <span class="menu-item-price">${formatEuro(item.price)}</span>
+          </button>
+        `
+        )
+        .join('');
+    }
+
+    function addCustomMenuItem() {
+      const t = getActiveTable();
+      if (!t) return;
+
+      const qtyEl = document.getElementById('custom-dish-qty');
+      const nameEl = document.getElementById('custom-dish-name');
+      const priceEl = document.getElementById('custom-dish-price');
+      const noteEl = document.getElementById('custom-dish-note');
+
+      const name = (nameEl.value || '').trim();
+      if (!name) {
+        showToast('Scrivi il nome del piatto!');
+        return;
+      }
+
+      const qtyToAdd = Math.max(1, parseInt(qtyEl ? qtyEl.value : batchQty, 10) || batchQty || 1);
+      const price = Math.max(0, Number(priceEl.value) || 0);
+      const note = (noteEl.value || '').trim();
+
+      if (t.status === 'Libero') t.status = 'Occupato';
+
+      t.items.push({
+        uid: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        type: 'dish',
+        id: 'custom_' + Date.now(),
+        name: name,
+        price: price,
+        qty: qtyToAdd,
+        printedQty: 0,
+        note: note,
+      });
+
+      nameEl.value = '';
+      priceEl.value = '';
+      noteEl.value = '';
+      batchQty = 1;
+      renderBatchQtyBar();
+      if (qtyEl) qtyEl.value = '1';
+
+      saveState();
+      renderFloorplan();
+      renderOrderAndTotals(t);
+      showToast(`+${qtyToAdd} ${name}`);
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderMenu();
+    }
+
+    function addMenuItem(itemId) {
+      const t = getActiveTable();
+      const m = MENU_ITEMS.find((x) => x.id === itemId);
+      if (!t || !m) return;
+
+      if (t.status === 'Libero') t.status = 'Occupato';
+
+      let lastSegueIdx = -1;
+      for (let i = t.items.length - 1; i >= 0; i--) {
+        if (t.items[i].type === 'segue') {
+          lastSegueIdx = i;
+          break;
+        }
+      }
+
+      const qtyToAdd = Math.max(1, Number(batchQty) || 1);
+      const existing = t.items.find((x, idx) => idx > lastSegueIdx && x.type !== 'segue' && x.id === m.id);
+      if (existing) {
+        existing.qty += qtyToAdd;
+      } else {
+        t.items.push({
+          uid: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          type: 'dish',
+          id: m.id,
+          name: m.name,
+          price: m.price,
+          qty: qtyToAdd,
+          printedQty: 0,
+          note: '',
+        });
+      }
+
+      if (batchQty !== 1) {
+        batchQty = 1;
+        renderBatchQtyBar();
+      }
+
+      saveState();
+      renderFloorplan();
+      renderOrderAndTotals(t);
+      showToast(`+${qtyToAdd} ${m.name}`);
+    }
+
+    function addSegue() {
+      const t = getActiveTable();
+      if (!t) return;
+      if (t.status === 'Libero') t.status = 'Occupato';
+      t.items.push({
+        uid: 'seg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        type: 'segue',
+      });
+      saveState();
+      renderFloorplan();
+      renderOrderAndTotals(t);
+      showToast('Inserito separatore SEGUE');
+    }
+
+    function removeSegue(uid) {
+      const t = getActiveTable();
+      if (!t) return;
+      t.items = t.items.filter((x) => x.uid !== uid);
+      saveState();
+      renderOrderAndTotals(t);
+    }
+
+    function changeItemQty(uid, delta) {
+      const t = getActiveTable();
+      if (!t) return;
+      const idx = t.items.findIndex((x) => x.uid === uid);
+      if (idx === -1) return;
+      t.items[idx].qty += delta;
+      if (t.items[idx].qty <= 0) {
+        t.items.splice(idx, 1);
+      } else if (t.items[idx].printedQty > t.items[idx].qty) {
+        t.items[idx].printedQty = t.items[idx].qty;
+      }
+
+      if (t.covers === 0 && t.items.length === 0) {
+        t.status = 'Libero';
+      }
+
+      saveState();
+      renderFloorplan();
+      renderOrderAndTotals(t);
+    }
+
+    function updateItemNote(uid, val) {
+      const t = getActiveTable();
+      if (!t) return;
+      const item = t.items.find((x) => x.uid === uid);
+      if (!item) return;
+      item.note = val;
+      saveState();
+    }
+
+    function updateNotes() {
+      const t = getActiveTable();
+      if (!t) return;
+      t.notes = document.getElementById('drawer-notes').value;
+      saveState();
+    }
+
+    function updateDiscount() {
+      const t = getActiveTable();
+      if (!t) return;
+      t.discountType = document.getElementById('disc-type').value;
+      t.discountValue = Math.max(0, Number(document.getElementById('disc-val').value) || 0);
+      t.discountReason = document.getElementById('disc-reason').value;
+      saveState();
+      renderFloorplan();
+      renderOrderAndTotals(t);
+    }
+
+    function clearDiscount() {
+      const t = getActiveTable();
+      if (!t) return;
+      t.discountType = 'none';
+      t.discountValue = 0;
+      t.discountReason = '';
+      document.getElementById('disc-type').value = 'fixed';
+      document.getElementById('disc-val').value = '';
+      document.getElementById('disc-reason').value = '';
+      saveState();
+      renderFloorplan();
+      renderOrderAndTotals(t);
+    }
+
+    function renderOrderAndTotals(t) {
+      const listEl = document.getElementById('order-list');
+      const pending = getPendingKitchenCount(t);
+      const badgeEl = document.getElementById('kitchen-pending-badge');
+      badgeEl.textContent = pending > 0 ? `${pending} nuove` : 'Tutto inviato';
+      badgeEl.className = pending > 0 ? 'badge-new' : 'badge-sent';
+
+      let segueCounter = 0;
+
+      if (!t.items || t.items.length === 0) {
+        listEl.innerHTML = `<div style="padding:10px;color:var(--muted);font-size:0.82rem;text-align:center;">Nessun piatto in comanda.</div>`;
+      } else {
+        listEl.innerHTML = t.items
+          .map((item) => {
+            if (item.type === 'segue') {
+              segueCounter += 1;
+              return `
+                <div class="segue-divider">
+                  <span>***** SEGUE ${segueCounter} *****</span>
+                  <button type="button" class="btn-segue-del" onclick="removeSegue('${item.uid}')">Rimuovi</button>
+                </div>
+              `;
+            }
+            const newCount = Math.max(0, (item.qty || 0) - (item.printedQty || 0));
+            return `
+              <div class="order-item">
+                <div class="order-item-top">
+                  <div class="order-info">
+                    <div class="order-name">
+                      <span>${esc(item.name)}</span>
+                      ${newCount > 0 ? `<span class="badge-new">+${newCount} nuova</span>` : `<span class="badge-sent">Inviato</span>`}
+                    </div>
+                    <div class="order-sub">${formatEuro(item.price)} cad. · Totale ${formatEuro(item.price * item.qty)}</div>
+                  </div>
+                  <div class="stepper">
+                    <button type="button" class="btn-step" onclick="changeItemQty('${item.uid}', -1)">-</button>
+                    <span class="step-val">${item.qty}</span>
+                    <button type="button" class="btn-step" onclick="changeItemQty('${item.uid}', 1)">+</button>
+                  </div>
+                </div>
+                <input type="text" class="item-note-input" placeholder="Nota piatto (es. senza aglio, ben cotto)..." value="${esc(item.note || '')}" oninput="updateItemNote('${item.uid}', this.value)" />
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      const dishesTot = getDishesTotal(t);
+      const coversTot = getCoverTotal(t);
+      const subtotal = getSubtotal(t);
+      const discAmt = getDiscountAmount(t);
+      const finalTot = getTableTotal(t);
+
+      document.getElementById('sum-dishes').textContent = formatEuro(dishesTot);
+      document.getElementById('sum-cover-label').textContent = `Coperto (${t.chargeCovers ? t.covers || 0 : 0} × € 2,00)`;
+      document.getElementById('sum-covers').textContent = formatEuro(coversTot);
+      document.getElementById('sum-subtotal').textContent = formatEuro(subtotal);
+
+      const discRow = document.getElementById('sum-disc-row');
+      if (discAmt > 0) {
+        discRow.style.display = 'flex';
+        document.getElementById('sum-disc-label').textContent = t.discountReason ? `Sconto (${t.discountReason})` : 'Sconto';
+        document.getElementById('sum-disc-val').textContent = '- ' + formatEuro(discAmt);
+      } else {
+        discRow.style.display = 'none';
+      }
+
+      document.getElementById('sum-total').textContent = formatEuro(finalTot);
+    }
+
+    // =========================================================================
+    // STAMPA COMANDA CUCINA WI-FI
+    // =========================================================================
+    function openKitchenModal() {
+      const t = getActiveTable();
+      if (!t) return;
+      kitchenMode = getPendingKitchenCount(t) > 0 ? 'new' : 'all';
+      renderKitchenSlip();
+      document.getElementById('kitchen-modal').classList.add('open');
+    }
+
+    function closeKitchenModal() {
+      document.getElementById('kitchen-modal').classList.remove('open');
+    }
+
+    function setKitchenMode(mode) {
+      kitchenMode = mode;
+      renderKitchenSlip();
+    }
+
+    function setSlipWidth(w) {
+      state.slipWidth = w;
+      saveState();
+      renderKitchenSlip();
+      renderPrecontoSlip();
+    }
+
+    function applySlipWidthClass(el) {
+      el.classList.remove('w-58', 'w-80', 'w-a4');
+      el.classList.add(state.slipWidth === '58mm' ? 'w-58' : state.slipWidth === 'A4' ? 'w-a4' : 'w-80');
+      document.querySelectorAll('[data-w]').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-w') === state.slipWidth);
+      });
+    }
+
+    function renderKitchenSlip() {
+      const t = getActiveTable();
+      const slipEl = document.getElementById('kitchen-slip');
+      if (!t || !slipEl) return;
+
+      document.getElementById('kmode-new').classList.toggle('active', kitchenMode === 'new');
+      document.getElementById('kmode-all').classList.toggle('active', kitchenMode === 'all');
+      applySlipWidthClass(slipEl);
+
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+      const dateStr = now.toLocaleDateString('it-IT');
+      const paxCount = Number(t.covers) || 0;
+      const copertoLabel = paxCount === 1 ? '1 Coperto' : `${paxCount} Coperti`;
+
+      const lines = [];
+      let hasDishes = false;
+      let segueIdx = 0;
+
+      (t.items || []).forEach((item) => {
+        if (item.type === 'segue') {
+          segueIdx += 1;
+          lines.push({ type: 'segue', num: segueIdx });
+          return;
+        }
+        const q = kitchenMode === 'new' ? Math.max(0, (item.qty || 0) - (item.printedQty || 0)) : item.qty || 0;
+        if (q > 0) {
+          hasDishes = true;
+          lines.push({
+            type: 'dish',
+            qty: q,
+            name: String(item.name || '').toUpperCase(),
+            note: String(item.note || '').toUpperCase(),
+          });
+        }
+      });
+
+      let html = `
+        <div style="font-size:10px;font-weight:800;letter-spacing:0.4px;margin-bottom:2px;">SALSÈDINE BISTROT · ${esc(t.zone).toUpperCase()}</div>
+        <div class="kitchen-header-row">
+          <span class="kitchen-table-title">TAVOLO ${t.id}</span>
+          <span class="kitchen-time-title">ora ${timeStr}</span>
+        </div>
+        <div class="kitchen-covers-line">${copertoLabel}</div>
+        <div class="slip-hr"></div>
+      `;
+
+      let txt = `SALSÈDINE BISTROT · ${t.zone.toUpperCase()}\nTAVOLO ${t.id}        ora ${timeStr}\n                   ${copertoLabel}\n--------------------------------\n`;
+
+      if (!hasDishes) {
+        html += `<div class="kitchen-dish-line" style="text-align:center;padding:10px 0;">NESSUNA NUOVA PORTATA</div>`;
+        txt += `NESSUNA NUOVA PORTATA\n`;
+      } else {
+        lines.forEach((l) => {
+          if (l.type === 'segue') {
+            html += `<div class="kitchen-segue-line">***** SEGUE ${l.num} *****</div>`;
+            txt += `\n***** SEGUE ${l.num} *****\n\n`;
+          } else {
+            html += `<div class="kitchen-dish-line">${l.qty} ${esc(l.name)}</div>`;
+            txt += `${l.qty} ${l.name}\n`;
+            if (l.note) {
+              html += `<div class="kitchen-note-line">* ${esc(l.note)}</div>`;
+              txt += `   * ${l.note}\n`;
+            }
+          }
+        });
+      }
+
+      if (t.notes && t.notes.trim()) {
+        const upNote = t.notes.trim().toUpperCase();
+        html += `<div class="slip-hr"></div><div class="kitchen-note-line" style="padding-left:0;">NOTE: ${esc(upNote)}</div>`;
+        txt += `--------------------------------\nNOTE: ${upNote}\n`;
+      }
+
+      html += `
+        <div class="kitchen-footer-row">
+          <span>Sala</span>
+          <span style="text-align:right;">stp: CUCINA<br/>${dateStr}</span>
+        </div>
+      `;
+      txt += `\nSala               stp: CUCINA\n                   ${dateStr}\n`;
+
+      slipEl.innerHTML = html;
+      currentKitchenText = txt;
+    }
+
+    function markKitchenPrinted() {
+      const t = getActiveTable();
+      if (!t) return;
+      (t.items || []).forEach((i) => {
+        if (i.type !== 'segue') i.printedQty = i.qty;
+      });
+      saveState();
+      renderOrderAndTotals(t);
+    }
+
+    function copyKitchen() {
+      copyTextFallback(currentKitchenText, 'Comanda copiata negli appunti!');
+      markKitchenPrinted();
+    }
+
+    function printKitchen() {
+      markKitchenPrinted();
+      document.body.classList.add('printing-kitchen');
+      window.print();
+      setTimeout(() => document.body.classList.remove('printing-kitchen'), 500);
+    }
+
+    // =========================================================================
+    // STAMPA PRECONTO WI-FI
+    // =========================================================================
+    function openPrecontoModal() {
+      const t = getActiveTable();
+      if (!t) return;
+      if (t.status === 'Occupato') {
+        t.status = 'Conto Richiesto';
+        saveState();
+        renderFloorplan();
+      }
+      document.getElementById('pre-disc-type').value = t.discountType || 'fixed';
+      document.getElementById('pre-disc-val').value = t.discountValue ? String(t.discountValue) : '';
+      document.getElementById('pre-disc-reason').value = t.discountReason || '';
+      renderPrecontoSlip();
+      document.getElementById('preconto-modal').classList.add('open');
+    }
+
+    function closePrecontoModal() {
+      document.getElementById('preconto-modal').classList.remove('open');
+    }
+
+    function updateDiscountFromPreconto() {
+      const t = getActiveTable();
+      if (!t) return;
+      t.discountType = document.getElementById('pre-disc-type').value;
+      t.discountValue = Math.max(0, Number(document.getElementById('pre-disc-val').value) || 0);
+      t.discountReason = document.getElementById('pre-disc-reason').value;
+      if (document.getElementById('table-modal').classList.contains('open')) {
+        document.getElementById('disc-type').value = t.discountType;
+        document.getElementById('disc-val').value = t.discountValue ? String(t.discountValue) : '';
+        document.getElementById('disc-reason').value = t.discountReason;
+        renderOrderAndTotals(t);
+      }
+      saveState();
+      renderFloorplan();
+      renderPrecontoSlip();
+    }
+
+    function renderPrecontoSlip() {
+      const t = getActiveTable();
+      const slipEl = document.getElementById('preconto-slip');
+      if (!t || !slipEl) return;
+
+      applySlipWidthClass(slipEl);
+
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('it-IT');
+      const timeStr = now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+
+      const dishes = (t.items || []).filter((i) => i.type !== 'segue');
+      const coversTot = getCoverTotal(t);
+      const subtotal = getSubtotal(t);
+      const discAmt = getDiscountAmount(t);
+      const finalTot = getTableTotal(t);
+
+      let html = `
+        <div class="slip-center">
+          <div style="font-weight:900;font-size:17px;">SALSÈDINE BISTROT</div>
+          <div style="font-weight:800;font-size:13px;">Via Luigi Razza 82, Vibo Valentia</div>
+          <div style="margin-top:4px;font-weight:900;font-size:15px;">PRECONTO (NON FISCALE)</div>
+          <div style="font-weight:800;">${dateStr} · ${timeStr}</div>
+        </div>
+        <div class="slip-hr-bold"></div>
+        <div class="slip-row preconto-item-line"><strong>${esc(t.name)}</strong><span>Coperti: ${t.covers || 0}</span></div>
+        <div class="slip-hr"></div>
+      `;
+
+      let txt = `SALSÈDINE BISTROT\nVia Luigi Razza 82, Vibo Valentia\nPRECONTO (NON FISCALE)\n${dateStr} ${timeStr}\n------------------------------\n${t.name} - Coperti: ${t.covers || 0}\n------------------------------\n`;
+
+      if (t.chargeCovers && (t.covers || 0) > 0) {
+        html += `<div class="slip-row preconto-item-line"><span>${t.covers}x Coperto</span><span>${formatEuro(coversTot)}</span></div>`;
+        txt += `${t.covers}x Coperto: ${formatEuro(coversTot)}\n`;
+      }
+
+      dishes.forEach((d) => {
+        const lineTot = d.price * d.qty;
+        html += `<div class="slip-row preconto-item-line"><span>${d.qty}x ${esc(d.name)}</span><span>${formatEuro(lineTot)}</span></div>`;
+        txt += `${d.qty}x ${d.name}: ${formatEuro(lineTot)}\n`;
+      });
+
+      html += `<div class="slip-hr"></div>`;
+      txt += `------------------------------\n`;
+
+      if (discAmt > 0) {
+        html += `<div class="slip-row preconto-item-line"><span>Subtotale</span><span>${formatEuro(subtotal)}</span></div>`;
+        html += `<div class="slip-row preconto-item-line"><span>Sconto ${t.discountReason ? '(' + esc(t.discountReason) + ')' : ''}</span><span>- ${formatEuro(discAmt)}</span></div>`;
+        txt += `Subtotale: ${formatEuro(subtotal)}\nSconto: - ${formatEuro(discAmt)}\n`;
+      }
+
+      html += `
+        <div class="slip-row preconto-total-line">
+          <span>TOTALE</span><span>${formatEuro(finalTot)}</span>
+        </div>
+        <div class="slip-hr-bold"></div>
+        <div class="slip-center" style="font-size:13px;font-weight:900;">Grazie per averci scelto!</div>
+      `;
+
+      txt += `TOTALE: ${formatEuro(finalTot)}\n------------------------------\nGrazie per averci scelto!\n`;
+
+      slipEl.innerHTML = html;
+      currentPrecontoText = txt;
+    }
+
+    function copyPreconto() {
+      copyTextFallback(currentPrecontoText, 'Preconto copiato negli appunti!');
+    }
+
+    function printPreconto() {
+      document.body.classList.remove('printing-kitchen');
+      window.print();
+    }
+
+    // =========================================================================
+    // CHIUSURA CONTO & STORICO SERATA
+    // =========================================================================
+    function closeBill() {
+      const t = getActiveTable();
+      if (!t) return;
+
+      const total = getTableTotal(t);
+      if (total > 0 || (t.items && t.items.length > 0)) {
+        state.closedBills.unshift({
+          id: 'bill_' + Date.now(),
+          tableName: t.name,
+          covers: t.covers || 0,
+          total: total,
+          time: new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }),
+        });
+      }
+
+      const fresh = createFreshTable({ id: t.id, name: t.name, zone: t.zone });
+      const idx = state.tables.findIndex((x) => x.id === t.id);
+      if (idx !== -1) state.tables[idx] = fresh;
+
+      saveState();
+      renderFloorplan();
+      closeTableModal();
+      showToast(`${t.name} chiuso e liberato (${formatEuro(total)})`);
+    }
+
+    function openHistoryModal() {
+      const body = document.getElementById('history-body');
+      if (!state.closedBills || state.closedBills.length === 0) {
+        body.innerHTML = `<div style="padding:20px;text-align:center;color:var(--muted);">Nessun conto chiuso in questa serata.</div>`;
+      } else {
+        body.innerHTML = state.closedBills
+          .map(
+            (b) => `
+            <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <strong>${esc(b.tableName)}</strong>
+                <div style="font-size:0.76rem;color:var(--muted);">${esc(b.time)} · ${b.covers} coperti</div>
+              </div>
+              <strong style="font-size:1rem;color:var(--navy);">${formatEuro(b.total)}</strong>
+            </div>
+          `
+          )
+          .join('');
+      }
+      document.getElementById('history-modal').classList.add('open');
+    }
+
+    function closeHistoryModal() {
+      document.getElementById('history-modal').classList.remove('open');
+    }
+
+    function resetEvening() {
+      state.closedBills = [];
+      saveState();
+      renderFloorplan();
+      openHistoryModal();
+      showToast('Storico serata azzerato.');
+    }
+
+    // Avvio sicuro al caricamento della pagina
+    window.addEventListener('DOMContentLoaded', () => {
+      renderFloorplan();
+    });
+  </script>
+</body>
+</html>
