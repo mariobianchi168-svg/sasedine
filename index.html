@@ -411,8 +411,9 @@
       background: var(--surface);
       width: 100%;
       max-width: 680px;
-      max-height: 94vh;
-      border-radius: 22px 22px 0 0;
+      max-height: 98vh;
+      max-height: 98dvh;
+      border-radius: 18px 18px 0 0;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -628,7 +629,7 @@
       display: grid;
       grid-template-columns: 1fr;
       gap: 6px;
-      max-height: 240px;
+      max-height: 48vh;
       overflow-y: auto;
     }
 
@@ -940,14 +941,6 @@
     .slip-hr-bold { border-top: 3px solid #000; margin: 7px 0; }
     .slip-row { display: flex; justify-content: space-between; gap: 8px; margin: 4px 0; }
 
-    .kitchen-top-dots {
-      font-size: 14px;
-      line-height: 1.4;
-      font-weight: 800;
-      color: #000000;
-      margin-bottom: 4px;
-    }
-
     /* Layout Comanda stile foglio cucina ad alta leggibilità */
     .kitchen-header-row {
       display: flex;
@@ -1070,7 +1063,6 @@
         background: #ffffff !important;
       }
 
-      /* Nascondi tutto senza bloccare il layout con visibility:hidden su contenitori annidati */
       body > header,
       body > section,
       body > main,
@@ -1127,12 +1119,6 @@
 
       body.printing-kitchen #kitchen-slip *,
       body:not(.printing-kitchen) #preconto-slip * {
-        color: #000000 !important;
-      }
-
-      body.printing-kitchen #kitchen-slip .kitchen-top-dots,
-      body:not(.printing-kitchen) #preconto-slip .kitchen-top-dots {
-        display: block !important;
         color: #000000 !important;
       }
 
@@ -1224,6 +1210,35 @@
     </div>
   </main>
 
+    <!-- MODALE SCELTA COPERTI INIZIALE -->
+  <div id="covers-modal" class="modal-backdrop" style="z-index: 60;">
+    <div class="sheet" style="max-width: 420px;">
+      <div class="sheet-header">
+        <div>
+          <h2 id="covers-modal-title">Tavolo 1</h2>
+          <p id="covers-modal-sub">Seleziona il numero di coperti</p>
+        </div>
+        <button type="button" class="btn-close" onclick="closeCoversModal()" aria-label="Chiudi">✕</button>
+      </div>
+      <div class="sheet-body" style="gap: 12px;">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;" id="covers-modal-grid">
+          <button type="button" class="btn-cover-num" style="height:54px;font-size:1.15rem;" onclick="selectInitialCovers(1)">1</button>
+          <button type="button" class="btn-cover-num" style="height:54px;font-size:1.15rem;" onclick="selectInitialCovers(2)">2</button>
+          <button type="button" class="btn-cover-num" style="height:54px;font-size:1.15rem;" onclick="selectInitialCovers(3)">3</button>
+          <button type="button" class="btn-cover-num" style="height:54px;font-size:1.15rem;" onclick="selectInitialCovers(4)">4</button>
+          <button type="button" class="btn-cover-num" style="height:54px;font-size:1.15rem;" onclick="selectInitialCovers(5)">5</button>
+          <button type="button" class="btn-cover-num" style="height:54px;font-size:1.15rem;" onclick="selectInitialCovers(6)">6</button>
+          <button type="button" class="btn-cover-num" style="height:54px;font-size:1.15rem;" onclick="selectInitialCovers(7)">7</button>
+          <button type="button" class="btn-cover-num" style="height:54px;font-size:1.15rem;" onclick="selectInitialCovers(8)">8</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn-action btn-secondary" onclick="promptCustomInitialCovers()">Altro numero...</button>
+          <button type="button" class="btn-action" style="background:var(--navy-soft);color:var(--navy);" onclick="selectInitialCovers(0)">Senza coperti (0)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODALE SCHEDA TAVOLO -->
   <div id="table-modal" class="modal-backdrop">
     <div class="sheet">
@@ -1238,20 +1253,18 @@
       <div class="sheet-body">
         <!-- Azioni Rapide & Coperti -->
         <div class="card-box">
-          <div class="section-title">
-            <span>Azioni Rapide &amp; Coperti (Coperto € 2,00)</span>
-            <span id="drawer-covers-display" style="background:var(--navy);color:#fff;padding:3px 10px;border-radius:999px;font-size:0.78rem;font-weight:800;">Coperti: 0</span>
-          </div>
-          <div style="margin-bottom: 10px;">
-            <button type="button" class="btn-action" style="background:var(--amber);color:#ffffff;padding:10px 12px;" onclick="openKitchenModal()">Stampa Comanda</button>
-          </div>
-
-          <div class="covers-row">
-            <div class="covers-grid" id="drawer-covers-grid"></div>
+          <div class="section-title" style="margin-bottom:10px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span id="drawer-covers-display" style="background:var(--navy);color:#fff;padding:4px 10px;border-radius:999px;font-size:0.8rem;font-weight:800;">Coperti: 0</span>
+              <button type="button" onclick="openCoversModalForActive()" style="background:var(--navy-soft);color:var(--navy);border:none;border-radius:8px;padding:4px 9px;font-size:0.74rem;font-weight:800;cursor:pointer;">Cambia</button>
+            </div>
             <label class="cover-toggle">
               <input type="checkbox" id="drawer-charge-covers" onchange="toggleChargeCovers()" />
-              <span>Applica Coperto (€ 2,00/pax)</span>
+              <span>Coperto € 2,00</span>
             </label>
+          </div>
+          <div>
+            <button type="button" class="btn-action" style="background:var(--amber);color:#ffffff;padding:10px 12px;" onclick="openKitchenModal()">Stampa Comanda</button>
           </div>
 
           <div style="border-top:1px dashed var(--line);margin-top:10px;padding-top:10px;">
@@ -1290,20 +1303,10 @@
           <textarea id="drawer-notes" class="notes-input" placeholder="Note generali tavolo per la cucina (es. allergie, uscire insieme)..." oninput="updateNotes()"></textarea>
         </div>
 
-        <!-- Sconto & Riepilogo -->
+        <!-- Riepilogo -->
         <div class="card-box">
           <div class="section-title">
-            <span>Sconto &amp; Riepilogo</span>
-            <button type="button" onclick="clearDiscount()" style="background:none;border:none;color:var(--coral);font-weight:700;font-size:0.75rem;cursor:pointer;">Azzera sconto</button>
-          </div>
-          <div class="discount-grid" style="margin-bottom: 10px;">
-            <select id="disc-type" class="input-sm" onchange="updateDiscount()">
-              <option value="none">Nessuno</option>
-              <option value="percent">Sconto %</option>
-              <option value="fixed" selected>Sconto €</option>
-            </select>
-            <input type="number" id="disc-val" class="input-sm" min="0" step="0.50" placeholder="0" oninput="updateDiscount()" />
-            <input type="text" id="disc-reason" class="input-sm" placeholder="Motivo" oninput="updateDiscount()" />
+            <span>Riepilogo</span>
           </div>
 
           <div class="totals-box">
@@ -1341,6 +1344,11 @@
         <button type="button" class="btn-close" onclick="closeKitchenModal()">✕</button>
       </div>
       <div class="slip-toolbar">
+        <div class="pill-group">
+          <button type="button" id="kdept-kitchen" class="pill-btn active" onclick="setKitchenDept('kitchen')">Solo Cucina</button>
+          <button type="button" id="kdept-bar" class="pill-btn" onclick="setKitchenDept('bar')">Solo Bar</button>
+          <button type="button" id="kdept-all" class="pill-btn" onclick="setKitchenDept('all')">Tutto</button>
+        </div>
         <div class="pill-group">
           <button type="button" id="kmode-new" class="pill-btn" onclick="setKitchenMode('new')">Solo nuove</button>
           <button type="button" id="kmode-all" class="pill-btn" onclick="setKitchenMode('all')">Tutta la comanda</button>
@@ -1533,6 +1541,7 @@
     let activeCategory = 'I Singoli';
     let batchQty = 1;
     let kitchenMode = 'new';
+    let kitchenDept = 'kitchen';
     let currentKitchenText = '';
     let currentPrecontoText = '';
     let toastTimer = null;
@@ -1770,8 +1779,48 @@
     // =========================================================================
     function openTableModal(id) {
       activeTableId = id;
+      const t = getActiveTable();
+      if (t && (Number(t.covers) || 0) === 0 && (!t.items || t.items.length === 0)) {
+        openCoversModalForActive();
+        return;
+      }
       renderTableModal();
       document.getElementById('table-modal').classList.add('open');
+    }
+
+    function openCoversModalForActive() {
+      const t = getActiveTable();
+      if (!t) return;
+      document.getElementById('covers-modal-title').textContent = t.name;
+      document.getElementById('covers-modal-sub').textContent = `${t.zone} · Scegli i coperti`;
+      document.getElementById('covers-modal').classList.add('open');
+    }
+
+    function closeCoversModal() {
+      document.getElementById('covers-modal').classList.remove('open');
+      if (!document.getElementById('table-modal').classList.contains('open')) {
+        activeTableId = null;
+      }
+    }
+
+    function selectInitialCovers(num) {
+      const t = getActiveTable();
+      if (!t) return;
+      setCovers(num);
+      document.getElementById('covers-modal').classList.remove('open');
+      renderTableModal();
+      document.getElementById('table-modal').classList.add('open');
+    }
+
+    function promptCustomInitialCovers() {
+      const val = prompt('Inserisci il numero di coperti:', '10');
+      if (val === null) return;
+      const num = parseInt(val, 10);
+      if (!isNaN(num) && num >= 0) {
+        selectInitialCovers(num);
+      } else {
+        showToast('Inserisci un numero valido.');
+      }
     }
 
     function closeTableModal() {
@@ -1792,9 +1841,6 @@
       document.getElementById('drawer-res-time').value = t.resTime || '';
       syncReservedButtons(t);
       document.getElementById('drawer-notes').value = t.notes || '';
-      document.getElementById('disc-type').value = t.discountType || 'fixed';
-      document.getElementById('disc-val').value = t.discountValue ? String(t.discountValue) : '';
-      document.getElementById('disc-reason').value = t.discountReason || '';
 
       renderMenu();
       renderOrderAndTotals(t);
@@ -1803,17 +1849,6 @@
     function renderCoversSelector(currentCovers) {
       const display = document.getElementById('drawer-covers-display');
       if (display) display.textContent = `Coperti: ${Number(currentCovers) || 0}`;
-
-      const grid = document.getElementById('drawer-covers-grid');
-      if (!grid) return;
-      grid.innerHTML =
-        `<button type="button" class="btn-cover-reset" onclick="setCovers(0)">Azzera</button>` +
-        [1, 2, 3, 4, 5, 6, 7, 8, 9]
-          .map(
-            (n) =>
-              `<button type="button" class="btn-cover-num" onclick="appendCoverDigit(${n})">${n}</button>`
-          )
-          .join('');
     }
 
     function appendCoverDigit(digit) {
@@ -2019,6 +2054,7 @@
       t.items.push({
         uid: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         type: 'dish',
+        cat: 'I Singoli',
         id: 'custom_' + Date.now(),
         name: name,
         price: price,
@@ -2068,6 +2104,7 @@
         t.items.push({
           uid: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           type: 'dish',
+          cat: m.cat,
           id: m.id,
           name: m.name,
           price: m.price,
@@ -2262,6 +2299,11 @@
       renderKitchenSlip();
     }
 
+    function setKitchenDept(dept) {
+      kitchenDept = dept;
+      renderKitchenSlip();
+    }
+
     function setSlipWidth(w) {
       state.slipWidth = w;
       saveState();
@@ -2282,6 +2324,9 @@
       const slipEl = document.getElementById('kitchen-slip');
       if (!t || !slipEl) return;
 
+      document.getElementById('kdept-kitchen').classList.toggle('active', kitchenDept === 'kitchen');
+      document.getElementById('kdept-bar').classList.toggle('active', kitchenDept === 'bar');
+      document.getElementById('kdept-all').classList.toggle('active', kitchenDept === 'all');
       document.getElementById('kmode-new').classList.toggle('active', kitchenMode === 'new');
       document.getElementById('kmode-all').classList.toggle('active', kitchenMode === 'all');
       applySlipWidthClass(slipEl);
@@ -2302,6 +2347,10 @@
           lines.push({ type: 'segue', num: segueIdx });
           return;
         }
+        const isDrink = item.cat === 'Bevande';
+        if (kitchenDept === 'kitchen' && isDrink) return;
+        if (kitchenDept === 'bar' && !isDrink) return;
+
         const q = kitchenMode === 'new' ? Math.max(0, (item.qty || 0) - (item.printedQty || 0)) : item.qty || 0;
         if (q > 0) {
           hasDishes = true;
@@ -2314,17 +2363,17 @@
         }
       });
 
+      const deptLabel = kitchenDept === 'bar' ? 'BAR' : 'CUCINA';
+
       let html = `
-        <div class="kitchen-top-dots">.<br/>.<br/>.<br/>.</div>
         <div class="kitchen-header-row">
           <span class="kitchen-table-title">${esc(t.name).toUpperCase()}</span>
           <span class="kitchen-time-title">ora ${timeStr}</span>
         </div>
         <div class="kitchen-covers-line">${copertoLabel}</div>
-        <div class="slip-hr"></div>
       `;
 
-      let txt = `.\n.\n.\n.\nSALSÈDINE BISTROT · ${t.zone.toUpperCase()}\nTAVOLO ${t.id}        ora ${timeStr}\n                   ${copertoLabel}\n--------------------------------\n`;
+      let txt = `SALSÈDINE BISTROT · ${t.zone.toUpperCase()}\nTAVOLO ${t.id}        ora ${timeStr}\n                   ${copertoLabel}\n`;
 
       if (!hasDishes) {
         html += `<div class="kitchen-dish-line" style="text-align:center;padding:10px 0;">NESSUNA NUOVA PORTATA</div>`;
@@ -2354,10 +2403,10 @@
       html += `
         <div class="kitchen-footer-row">
           <span>Sala</span>
-          <span style="text-align:right;">stp: CUCINA<br/>${dateStr}</span>
+          <span style="text-align:right;">stp: ${deptLabel}<br/>${dateStr}</span>
         </div>
       `;
-      txt += `\nSala               stp: CUCINA\n                   ${dateStr}\n`;
+      txt += `\nSala               stp: ${deptLabel}\n                   ${dateStr}\n`;
 
       slipEl.innerHTML = html;
       currentKitchenText = txt;
@@ -2411,11 +2460,10 @@
     }
 
     function printKitchen() {
-      markKitchenPrinted();
-      if (kitchenMode === 'new') {
-        renderKitchenSlip();
-      }
       triggerSafePrint(true);
+      setTimeout(() => {
+        markKitchenPrinted();
+      }, 500);
     }
 
     // =========================================================================
@@ -2447,9 +2495,6 @@
       t.discountValue = Math.max(0, Number(document.getElementById('pre-disc-val').value) || 0);
       t.discountReason = document.getElementById('pre-disc-reason').value;
       if (document.getElementById('table-modal').classList.contains('open')) {
-        document.getElementById('disc-type').value = t.discountType;
-        document.getElementById('disc-val').value = t.discountValue ? String(t.discountValue) : '';
-        document.getElementById('disc-reason').value = t.discountReason;
         renderOrderAndTotals(t);
       }
       saveState();
@@ -2475,7 +2520,6 @@
       const finalTot = getTableTotal(t);
 
       let html = `
-        <div class="kitchen-top-dots">.<br/>.<br/>.<br/>.</div>
         <div class="slip-center">
           <div style="font-weight:900;font-size:17px;">SALSÈDINE BISTROT</div>
           <div style="font-weight:800;font-size:13px;">Via Luigi Razza 82, Vibo Valentia</div>
@@ -2487,7 +2531,7 @@
         <div class="slip-hr"></div>
       `;
 
-      let txt = `.\n.\n.\n.\nSALSÈDINE BISTROT\nVia Luigi Razza 82, Vibo Valentia\nPRECONTO (NON FISCALE)\n${dateStr} ${timeStr}\n------------------------------\n${t.name} - Coperti: ${t.covers || 0}\n------------------------------\n`;
+      let txt = `SALSÈDINE BISTROT\nVia Luigi Razza 82, Vibo Valentia\nPRECONTO (NON FISCALE)\n${dateStr} ${timeStr}\n------------------------------\n${t.name} - Coperti: ${t.covers || 0}\n------------------------------\n`;
 
       if (t.chargeCovers && (t.covers || 0) > 0) {
         html += `<div class="slip-row preconto-item-line"><span>${t.covers}x Coperto</span><span>${formatEuro(coversTot)}</span></div>`;
